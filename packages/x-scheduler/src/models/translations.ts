@@ -146,6 +146,7 @@ export interface EventEditingLocaleText extends SchedulerErrorLocaleText {
   resourceLabel: string;
   invalidDateError: string;
   invalidTimeError: string;
+  recurrenceInvalidNumberError: string;
   requiredResourceError: string;
   saveChanges: string;
   startDateAfterEndDateError: string;

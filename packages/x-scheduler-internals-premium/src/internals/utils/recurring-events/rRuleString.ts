@@ -132,6 +132,28 @@ function throwInvalidInterval(value: string | number): never {
   );
 }
 
+function throwInvalidCount(value: string | number): never {
+  throw new Error(
+    `Scheduler: Invalid COUNT value "${value}". ` +
+      'COUNT must be a positive integer (1 or greater). ' +
+      'Provide a valid count value.',
+  );
+}
+
+/**
+ * Whether a number is a positive integer, the type of INTERVAL and COUNT (RFC 5545).
+ */
+function isPositiveInteger(value: number): boolean {
+  return Number.isInteger(value) && value >= 1;
+}
+
+/**
+ * Whether the value of an RRULE part is a positive integer, written with digits only (RFC 5545).
+ */
+function isPositiveIntegerString(value: string): boolean {
+  return /^\d+$/.test(value) && Number(value) >= 1;
+}
+
 function throwInvalidByMonthDay(value: string): never {
   throw new Error(
     `Scheduler: Invalid BYMONTHDAY values "${value}". ` +
@@ -148,12 +170,21 @@ function isValidMonthDay(day: number): boolean {
  * Rejects the rules whose occurrences can't be computed, for the string and object forms.
  */
 function validateRule(rule: SchedulerProcessedEventRecurrenceRule): void {
-  const hasCount = typeof rule.count === 'number' && rule.count > 0;
+  const hasCount = rule.count != null;
   if (hasCount && rule.until) {
     throw new Error(
       'Scheduler: The recurring rule cannot have both count and until properties. ' +
         'A recurrence rule should specify either a count (number of occurrences) or an until date, but not both. ' +
         'Remove one of these properties from the recurrence rule.',
+    );
+  }
+
+  // The occurrences are not filtered by month. The yearly frequency has its own error below.
+  if (rule.byMonth?.length && rule.freq !== 'YEARLY') {
+    throw new Error(
+      `Scheduler: The ${rule.freq} recurrence rule cannot have a byMonth property. ` +
+        'The Scheduler does not filter the occurrences by month, so the event would repeat in every month. ' +
+        'Remove the byMonth property from the recurrence rule.',
     );
   }
 
@@ -200,8 +231,8 @@ function validateRule(rule: SchedulerProcessedEventRecurrenceRule): void {
 }
 
 /**
- * Reads a rule object. Its INTERVAL is truncated, and an INTERVAL below 1 counts as 1.
- * Its BYMONTHDAY values are validated like the ones of an RRULE string.
+ * Reads a rule object. Its INTERVAL, COUNT and BYMONTHDAY values are validated like the ones of an
+ * RRULE string: INTERVAL and COUNT are positive integers.
  */
 function readRuleObject(
   input: SchedulerEventRecurrenceRule,
@@ -211,14 +242,11 @@ function readRuleObject(
   // The typed object API validates `freq` as-is; unlike the RRULE string below, it is not normalized.
   validateFreq(input.freq);
   let rule = input as SchedulerProcessedEventRecurrenceRule;
-  if (input.interval != null) {
-    if (!Number.isFinite(input.interval)) {
-      throwInvalidInterval(input.interval);
-    }
-    const interval = Math.max(1, Math.trunc(input.interval));
-    if (interval !== input.interval) {
-      rule = { ...rule, interval };
-    }
+  if (input.interval != null && !isPositiveInteger(input.interval)) {
+    throwInvalidInterval(input.interval);
+  }
+  if (input.count != null && !isPositiveInteger(input.count)) {
+    throwInvalidCount(input.count);
   }
   if (input.byMonthDay != null && !input.byMonthDay.every(isValidMonthDay)) {
     throwInvalidByMonthDay(input.byMonthDay.join(','));
@@ -341,11 +369,10 @@ function readRuleString(
   };
 
   if (rruleObject.INTERVAL) {
-    const interval = Number(rruleObject.INTERVAL);
-    if (!Number.isInteger(interval) || interval < 1) {
+    if (!isPositiveIntegerString(rruleObject.INTERVAL)) {
       throwInvalidInterval(rruleObject.INTERVAL);
     }
-    rrule.interval = interval;
+    rrule.interval = Number(rruleObject.INTERVAL);
   }
 
   if (rruleObject.BYDAY) {
@@ -374,15 +401,10 @@ function readRuleString(
   }
 
   if (rruleObject.COUNT) {
-    const count = Number(rruleObject.COUNT);
-    if (Number.isNaN(count) || count < 1) {
-      throw new Error(
-        `Scheduler: Invalid COUNT value "${rruleObject.COUNT}". ` +
-          'COUNT must be a positive integer (1 or greater). ' +
-          'Provide a valid count value.',
-      );
+    if (!isPositiveIntegerString(rruleObject.COUNT)) {
+      throwInvalidCount(rruleObject.COUNT);
     }
-    rrule.count = count;
+    rrule.count = Number(rruleObject.COUNT);
   }
 
   if (rruleObject.UNTIL) {

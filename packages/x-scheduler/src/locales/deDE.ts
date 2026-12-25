@@ -71,6 +71,7 @@ const deDEDialog: SchedulerDialogTranslations = {
   resourceLabel: 'Ressource',
   // invalidDateError: 'Enter a valid date.',
   // invalidTimeError: 'Enter a valid time.',
+  // recurrenceInvalidNumberError: 'Enter a whole number, 1 or more.',
   // requiredResourceError: 'A resource is required.',
   saveChanges: 'Speichern',
   startDateAfterEndDateError: 'Das Enddatum darf nicht vor dem Startdatum liegen.',

@@ -82,6 +82,7 @@ const plPLDialog: SchedulerDialogTranslations = {
   resourceLabel: 'Zasób',
   // invalidDateError: 'Enter a valid date.',
   // invalidTimeError: 'Enter a valid time.',
+  // recurrenceInvalidNumberError: 'Enter a whole number, 1 or more.',
   requiredResourceError: 'Należy wybrać zasób.',
   saveChanges: 'Zapisz',
   startDateAfterEndDateError: 'Data zakończenia nie może być wcześniejsza niż data rozpoczęcia.',

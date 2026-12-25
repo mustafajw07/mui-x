@@ -98,6 +98,7 @@ const trTRDialog: SchedulerDialogTranslations = {
   resourceLabel: 'Kaynak',
   invalidDateError: 'Geçerli bir tarih girin.',
   invalidTimeError: 'Geçerli bir saat girin.',
+  // recurrenceInvalidNumberError: 'Enter a whole number, 1 or more.',
   requiredResourceError: 'Kaynak seçimi zorunludur.',
   saveChanges: 'Kaydet',
   startDateAfterEndDateError: 'Bitiş tarihi başlangıç tarihinden önce olamaz.',

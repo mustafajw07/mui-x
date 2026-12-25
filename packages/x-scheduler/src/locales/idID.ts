@@ -108,6 +108,7 @@ const idIDDialog: SchedulerDialogTranslations = {
   resourceLabel: 'Sumber daya',
   invalidDateError: 'Masukkan tanggal yang valid.',
   invalidTimeError: 'Masukkan waktu yang valid.',
+  // recurrenceInvalidNumberError: 'Enter a whole number, 1 or more.',
   requiredResourceError: 'Sumber daya wajib diisi.',
   saveChanges: 'Simpan',
   startDateAfterEndDateError: 'Tanggal selesai tidak boleh sebelum tanggal mulai.',

@@ -100,6 +100,7 @@ const ruRUDialog: SchedulerDialogTranslations = {
   resourceLabel: 'Ресурс',
   invalidDateError: 'Введите действительную дату.',
   invalidTimeError: 'Введите действительное время.',
+  // recurrenceInvalidNumberError: 'Enter a whole number, 1 or more.',
   requiredResourceError: 'Требуется ресурс.',
   saveChanges: 'Сохранить',
   startDateAfterEndDateError: 'Дата окончания не может быть раньше даты начала.',

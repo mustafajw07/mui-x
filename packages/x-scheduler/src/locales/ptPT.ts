@@ -69,6 +69,7 @@ const ptPTDialog: SchedulerDialogTranslations = {
   resourceLabel: 'Recurso',
   // invalidDateError: 'Enter a valid date.',
   // invalidTimeError: 'Enter a valid time.',
+  // recurrenceInvalidNumberError: 'Enter a whole number, 1 or more.',
   // requiredResourceError: 'A resource is required.',
   saveChanges: 'Guardar',
   startDateAfterEndDateError: 'A data de fim não pode ser anterior à data de início.',

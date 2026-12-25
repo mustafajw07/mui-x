@@ -92,6 +92,7 @@ const arDialog: SchedulerDialogTranslations = {
   resourceLabel: 'المورد',
   invalidDateError: 'أدخل تاريخًا صالحًا.',
   invalidTimeError: 'أدخل وقتًا صالحًا.',
+  // recurrenceInvalidNumberError: 'Enter a whole number, 1 or more.',
   requiredResourceError: 'المورد مطلوب.',
   saveChanges: 'حفظ',
   startDateAfterEndDateError: 'لا يمكن أن يكون تاريخ الانتهاء قبل تاريخ البدء.',

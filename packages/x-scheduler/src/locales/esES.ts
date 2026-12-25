@@ -71,6 +71,7 @@ const esESDialog: SchedulerDialogTranslations = {
   resourceLabel: 'Recurso',
   // invalidDateError: 'Enter a valid date.',
   // invalidTimeError: 'Enter a valid time.',
+  // recurrenceInvalidNumberError: 'Enter a whole number, 1 or more.',
   requiredResourceError: 'Debes seleccionar un recurso.',
   saveChanges: 'Guardar',
   startDateAfterEndDateError: 'La fecha de fin no puede ser anterior a la fecha de inicio.',

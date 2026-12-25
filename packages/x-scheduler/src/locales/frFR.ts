@@ -96,6 +96,7 @@ const frFRDialog: SchedulerDialogTranslations = {
   resourceLabel: 'Ressource',
   invalidDateError: 'Saisissez une date valide.',
   invalidTimeError: 'Saisissez une heure valide.',
+  // recurrenceInvalidNumberError: 'Enter a whole number, 1 or more.',
   requiredResourceError: 'Une ressource est requise.',
   saveChanges: 'Enregistrer',
   startDateAfterEndDateError: 'La date de fin ne peut pas être antérieure à la date de début.',

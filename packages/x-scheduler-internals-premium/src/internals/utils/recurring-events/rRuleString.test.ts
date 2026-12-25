@@ -361,6 +361,24 @@ describe('recurring-events/rRuleString', () => {
       );
     });
 
+    it.each(['0', '+2', '-1', '2.0', '1e1'])(
+      'should throw for the INTERVAL value "%s", which is not written as a positive integer',
+      (value) => {
+        expect(() => parseRRule(`FREQ=DAILY;INTERVAL=${value}`, 'default')).to.throw(
+          `Scheduler: Invalid INTERVAL value "${value.toUpperCase()}".`,
+        );
+      },
+    );
+
+    it.each([0, -1, 1.5, NaN, Infinity])(
+      'should throw for the interval %s of a rule object, which is not a positive integer',
+      (interval) => {
+        expect(() => parseRRule({ freq: 'DAILY', interval }, 'default')).to.throw(
+          `Scheduler: Invalid INTERVAL value "${interval}".`,
+        );
+      },
+    );
+
     it('should throw for invalid BYMONTHDAY values', () => {
       expect(() => parseRRule('FREQ=MONTHLY;BYMONTHDAY=0,50', 'default')).to.throw(
         'Scheduler: Invalid BYMONTHDAY values "0,50". BYMONTHDAY values must be integers between 1 and 31. Provide valid day of month values.',
@@ -388,6 +406,37 @@ describe('recurring-events/rRuleString', () => {
       expect(() => parseRRule('FREQ=DAILY;COUNT=-2', 'default')).to.throw(
         'Scheduler: Invalid COUNT value "-2". COUNT must be a positive integer (1 or greater). Provide a valid count value.',
       );
+    });
+
+    it.each(['0', '1.5', '+2', '2.0', '1e1', 'five'])(
+      'should throw for the COUNT value "%s", which is not written as a positive integer',
+      (value) => {
+        expect(() => parseRRule(`FREQ=DAILY;COUNT=${value}`, 'default')).to.throw(
+          `Scheduler: Invalid COUNT value "${value.toUpperCase()}".`,
+        );
+      },
+    );
+
+    it.each([0, -1, 1.5, NaN, Infinity])(
+      'should throw for the count %s of a rule object, which is not a positive integer',
+      (count) => {
+        expect(() => parseRRule({ freq: 'DAILY', count }, 'default')).to.throw(
+          `Scheduler: Invalid COUNT value "${count}".`,
+        );
+      },
+    );
+
+    it('should read the INTERVAL and COUNT positive integers of both forms', () => {
+      expect(parseRRule('FREQ=DAILY;INTERVAL=02;COUNT=3', 'default')).to.deep.equal({
+        freq: 'DAILY',
+        interval: 2,
+        count: 3,
+      });
+      expect(parseRRule({ freq: 'DAILY', interval: 2, count: 3 }, 'default')).to.deep.equal({
+        freq: 'DAILY',
+        interval: 2,
+        count: 3,
+      });
     });
 
     describe('rules whose occurrences cannot be computed', () => {
@@ -423,6 +472,24 @@ describe('recurring-events/rRuleString', () => {
           /single byMonthDay value/,
         ],
         [
+          'BYMONTH in a daily rule',
+          'FREQ=DAILY;BYMONTH=1,3',
+          { freq: 'DAILY', byMonth: [1, 3] },
+          'Scheduler: The DAILY recurrence rule cannot have a byMonth property.',
+        ],
+        [
+          'BYMONTH in a weekly rule',
+          'FREQ=WEEKLY;BYDAY=MO;BYMONTH=1,3',
+          { freq: 'WEEKLY', byDay: ['MO'], byMonth: [1, 3] },
+          'Scheduler: The WEEKLY recurrence rule cannot have a byMonth property.',
+        ],
+        [
+          'BYMONTH in a monthly rule',
+          'FREQ=MONTHLY;BYMONTH=1,3',
+          { freq: 'MONTHLY', byMonth: [1, 3] },
+          'Scheduler: The MONTHLY recurrence rule cannot have a byMonth property.',
+        ],
+        [
           'BYMONTH in a yearly rule',
           'FREQ=YEARLY;BYMONTH=6',
           { freq: 'YEARLY', byMonth: [6] },
@@ -436,17 +503,6 @@ describe('recurring-events/rRuleString', () => {
             message,
           );
         },
-      );
-    });
-
-    it('should count an object INTERVAL below 1 as 1 and truncate a fractional one', () => {
-      expect(parseRRule({ freq: 'DAILY', interval: 0 }, 'default').interval).to.equal(1);
-      expect(parseRRule({ freq: 'DAILY', interval: 2.5 }, 'default').interval).to.equal(2);
-    });
-
-    it('should throw for an object INTERVAL that is not finite', () => {
-      expect(() => parseRRule({ freq: 'DAILY', interval: Infinity }, 'default')).to.throw(
-        'Scheduler: Invalid INTERVAL value "Infinity".',
       );
     });
 

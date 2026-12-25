@@ -39,6 +39,11 @@ It does not support every rule or combination yet.
 For more information about specific rules, see [RFC 5545 §3.3.10 Recurrence Rule](https://datatracker.ietf.org/doc/html/rfc5545#section-3.3.10).
 :::
 
+:::warning
+An event whose rule is invalid or not supported, for example one imported from another app, doesn't stop the rest of the calendar from rendering.
+The Scheduler logs the error in the console, once per event, and renders the event once, without its recurrence.
+:::
+
 Recurring events are opt-in: pass the `recurringEvents` feature to the `features` prop of `EventCalendarPremium`, of its standalone views, or of `EventTimelinePremium`.
 Without it, each event with an `rrule` renders once, as a single event, and the recurrence code stays out of your bundle.
 
@@ -152,6 +157,7 @@ rrule: 'FREQ=YEARLY;INTERVAL=2';
 
 :::success
 Advanced selectors (`BYMONTH`, `BYMONTHDAY`, `BYDAY`) are not supported yet for the yearly frequency.
+The `BYMONTH` property isn't supported for the other frequencies either: a rule that uses it is invalid.
 :::
 
 ## End boundary
@@ -159,7 +165,7 @@ Advanced selectors (`BYMONTH`, `BYMONTHDAY`, `BYDAY`) are not supported yet for 
 By default, the event keeps recurring without ever ending.
 Use either the `COUNT` or the `UNTIL` property if you want to put an end boundary to your event (both can't be defined together):
 
-- Use the `COUNT` property if you want your event to stop after a given amount of occurrences:
+- Use the `COUNT` property, a positive integer, if you want your event to stop after a given amount of occurrences:
 
   ```ts
   // Stop after 5 occurrences

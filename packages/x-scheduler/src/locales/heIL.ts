@@ -127,6 +127,7 @@ const heILDialog: SchedulerDialogTranslations = {
   resourceLabel: 'משאב',
   invalidDateError: 'יש להזין תאריך תקין.',
   invalidTimeError: 'יש להזין שעה תקינה.',
+  // recurrenceInvalidNumberError: 'Enter a whole number, 1 or more.',
   requiredResourceError: 'יש לבחור משאב.',
   saveChanges: 'שמירה',
   startDateAfterEndDateError: 'תאריך הסיום לא יכול להיות לפני תאריך ההתחלה.',

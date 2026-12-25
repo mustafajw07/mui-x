@@ -3957,6 +3957,61 @@ describe('<EventDialogContent open />', () => {
           expect(document.activeElement).to.equal(dateInput);
         });
 
+        it.each([
+          ['interval', '0'],
+          ['interval', '1.5'],
+          ['count', '0'],
+          ['count', '1.5'],
+        ] as const)(
+          'should block a submit when the %s is %s, which is not a positive integer',
+          async (field, value) => {
+            const onEventsChange = vi.fn();
+
+            const { user } = render(
+              <EventCalendarProvider
+                events={[DEFAULT_EVENT]}
+                resources={resources}
+                onEventsChange={onEventsChange}
+                storeClass={PremiumTestStore}
+              >
+                <TestEventDialogContent open {...defaultProps} />
+              </EventCalendarProvider>,
+            );
+
+            await user.click(screen.getByRole('tab', { name: /recurrence/i }));
+            await user.click(screen.getByRole('combobox', { name: /recurrence/i }));
+            await user.click(await screen.findByRole('option', { name: /custom/i }));
+
+            const endsFieldset = screen.getByRole('group', { name: /ends/i });
+            let input: HTMLElement;
+            if (field === 'interval') {
+              input = within(screen.getByRole('group', { name: /repeat/i })).getByRole(
+                'spinbutton',
+              );
+            } else {
+              await user.click(within(endsFieldset).getByRole('radio', { name: /after/i }));
+              input = within(endsFieldset).getByRole('spinbutton');
+            }
+            fireEvent.change(input, { target: { value } });
+
+            // Bypass the native `min` and `step` so the form-store validator is what blocks.
+            fireEvent.submit(screen.getByRole('button', { name: /save/i }).closest('form')!);
+            await waitFor(() => expect(input).to.have.attribute('aria-invalid', 'true'));
+
+            expect(onEventsChange.mock.calls.length).to.equal(0);
+            expect(screen.getByRole('tabpanel', { name: /recurrence/i })).not.to.have.attribute(
+              'hidden',
+            );
+            expect(document.activeElement).to.equal(input);
+            // Only the field with the invalid value is marked.
+            const otherInput =
+              field === 'interval'
+                ? within(endsFieldset).queryByRole('spinbutton')
+                : within(screen.getByRole('group', { name: /repeat/i })).getByRole('spinbutton');
+            expect(otherInput).not.to.have.attribute('aria-invalid', 'true');
+          },
+        );
+
         it('should keep the Recurrence tab visible when a recurrence control is natively invalid', async () => {
           const onEventsChange = vi.fn();
 

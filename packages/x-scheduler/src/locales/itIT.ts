@@ -71,6 +71,7 @@ const itITDialog: SchedulerDialogTranslations = {
   resourceLabel: 'Risorsa',
   // invalidDateError: 'Enter a valid date.',
   // invalidTimeError: 'Enter a valid time.',
+  // recurrenceInvalidNumberError: 'Enter a whole number, 1 or more.',
   // requiredResourceError: 'A resource is required.',
   saveChanges: 'Salva',
   startDateAfterEndDateError: 'La data di fine non può essere precedente alla data di inizio.',

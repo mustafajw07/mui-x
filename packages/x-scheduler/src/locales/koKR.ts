@@ -137,6 +137,7 @@ const koKRDialog: SchedulerDialogTranslations = {
   resourceLabel: '리소스',
   invalidDateError: '올바른 날짜를 입력하세요.',
   invalidTimeError: '올바른 시간을 입력하세요.',
+  // recurrenceInvalidNumberError: 'Enter a whole number, 1 or more.',
   requiredResourceError: '리소스를 선택해야 합니다.',
   saveChanges: '저장',
   startDateAfterEndDateError: '종료 날짜는 시작 날짜보다 앞설 수 없습니다.',

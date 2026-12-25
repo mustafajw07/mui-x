@@ -71,6 +71,7 @@ const roRODialog: SchedulerDialogTranslations = {
   resourceLabel: 'Resursă',
   // invalidDateError: 'Enter a valid date.',
   // invalidTimeError: 'Enter a valid time.',
+  // recurrenceInvalidNumberError: 'Enter a whole number, 1 or more.',
   // requiredResourceError: 'A resource is required.',
   saveChanges: 'Salvează',
   startDateAfterEndDateError: 'Data de sfârșit nu poate fi înainte de data de început.',

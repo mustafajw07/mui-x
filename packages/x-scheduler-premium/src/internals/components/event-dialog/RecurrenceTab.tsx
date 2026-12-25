@@ -185,6 +185,13 @@ const SmallNumberField = styled(TextField, {
   maxWidth: 100,
 });
 
+/**
+ * Whether an INTERVAL or a COUNT of the draft is unset or a positive integer (RFC 5545).
+ */
+function isValidRuleNumber(value: number | undefined): boolean {
+  return value == null || (Number.isInteger(value) && value >= 1);
+}
+
 interface RecurrenceTabProps {
   occurrence: SchedulerRenderableEventOccurrence;
   tabValue: string;
@@ -208,12 +215,21 @@ export function RecurrenceTab(props: RecurrenceTabProps) {
   const { value: recurrenceSelection, readOnly: rruleReadOnly } =
     useEventDialogFormField('recurrenceSelection');
   const { value: rruleDraft, error: rruleDraftError } = useEventDialogFormField('rruleDraft', {
-    // Clearing the "Ends until" date stores a `null` until to keep the mode on `until`; the submit
-    // must not serialize it.
-    validate: (value, allValues) =>
-      allValues.recurrenceSelection === 'custom' && value.until === null
-        ? localeText.invalidDateError
-        : null,
+    validate: (value, allValues) => {
+      if (allValues.recurrenceSelection !== 'custom') {
+        return null;
+      }
+      // Clearing the "Ends until" date stores a `null` until to keep the mode on `until`; the
+      // submit must not serialize it.
+      if (value.until === null) {
+        return localeText.invalidDateError;
+      }
+      // INTERVAL and COUNT are positive integers (RFC 5545).
+      if (!isValidRuleNumber(value.interval) || !isValidRuleNumber(value.count)) {
+        return localeText.recurrenceInvalidNumberError;
+      }
+      return null;
+    },
   });
 
   // Selector hooks
@@ -302,6 +318,8 @@ export function RecurrenceTab(props: RecurrenceTabProps) {
     }));
   };
 
+  // This handler and the count one keep a value that isn't a positive integer, for the
+  // validation to flag it.
   const handleChangeInterval = (event: React.ChangeEvent<HTMLInputElement>) => {
     const intervalValue = Number(event.currentTarget.value || 1);
     updateCustomDraft({ interval: intervalValue });
@@ -396,6 +414,11 @@ export function RecurrenceTab(props: RecurrenceTabProps) {
   };
 
   const customEndsValue: 'never' | 'after' | 'until' = getEndsSelectionFromRRule(rruleDraft);
+  // The draft has a single error: each field shows it when its own value is the invalid one.
+  const hasDraftError = rruleDraftError !== undefined;
+  const intervalError = hasDraftError && !isValidRuleNumber(rruleDraft.interval);
+  const countError = hasDraftError && !isValidRuleNumber(rruleDraft.count);
+  const untilError = hasDraftError && rruleDraft.until === null;
 
   const recurrenceOptions = React.useMemo(
     () =>
@@ -523,9 +546,12 @@ export function RecurrenceTab(props: RecurrenceTabProps) {
               <SmallNumberField
                 className={classes.eventDialogSmallNumberField}
                 type="number"
-                slotProps={{ htmlInput: { min: 1, 'aria-labelledby': repeatEveryLabelId } }}
+                slotProps={{
+                  htmlInput: { min: 1, step: 1, 'aria-labelledby': repeatEveryLabelId },
+                }}
                 value={rruleDraft.interval}
                 onChange={handleChangeInterval}
+                error={intervalError}
                 disabled={inputsDisabled}
                 size="small"
               />
@@ -644,6 +670,7 @@ export function RecurrenceTab(props: RecurrenceTabProps) {
                 slotProps={{
                   htmlInput: {
                     min: 1,
+                    step: 1,
                     'aria-labelledby': endsAfterLabelId,
                     'aria-describedby': endsAfterDescriptionId,
                   },
@@ -651,6 +678,7 @@ export function RecurrenceTab(props: RecurrenceTabProps) {
                 value={customEndsValue === 'after' ? (rruleDraft.count ?? 1) : 1}
                 onChange={handleChangeCount}
                 disabled={inputsDisabled || customEndsValue !== 'after'}
+                error={countError}
                 size="small"
               />
               <span id={endsAfterDescriptionId}>{localeText.recurrenceEndsTimesLabel}</span>
@@ -682,7 +710,7 @@ export function RecurrenceTab(props: RecurrenceTabProps) {
                 onChange={handleChangeUntil}
                 disabled={inputsDisabled || customEndsValue !== 'until'}
                 required={customEndsValue === 'until'}
-                error={rruleDraftError !== undefined}
+                error={untilError}
                 size="small"
                 slotProps={{
                   inputLabel: { shrink: true },

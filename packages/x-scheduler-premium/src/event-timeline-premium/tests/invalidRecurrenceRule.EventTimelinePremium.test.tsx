@@ -8,6 +8,7 @@ import {
   getAllEventsByTitle,
   ResourceBuilder,
 } from 'test/utils/scheduler';
+import type { SchedulerEvent } from '@mui/x-scheduler/models';
 import { describe, it, expect } from 'vitest';
 
 describe('EventTimelinePremium - invalid recurrence rule', () => {
@@ -15,38 +16,51 @@ describe('EventTimelinePremium - invalid recurrence rule', () => {
     clockConfig: new Date(DEFAULT_TESTING_VISIBLE_DATE_STR),
   });
 
-  it('should render the event without its recurrence, and the other events', () => {
-    const resource = ResourceBuilder.new().build();
-    const regularEvent = EventBuilder.new()
-      .title('Regular')
-      .singleDay('2025-07-03T09:00:00Z')
-      .resource(resource)
-      .build();
-    const invalidEvent = {
-      ...EventBuilder.new()
-        .id('invalid')
-        .title('Invalid')
-        .singleDay('2025-07-03T11:00:00Z')
+  it.each<[string, SchedulerEvent['rrule']]>([
+    ['a COUNT of 0', 'FREQ=DAILY;COUNT=0'],
+    ['a fractional COUNT', 'FREQ=DAILY;COUNT=1.5'],
+    ['an INTERVAL with a sign', 'FREQ=DAILY;INTERVAL=+2'],
+    ['a BYMONTH outside a yearly rule', 'FREQ=MONTHLY;BYMONTH=1,3'],
+    ['an object with an interval of 0', { freq: 'DAILY', interval: 0 }],
+    ['an object with a fractional interval', { freq: 'DAILY', interval: 1.5 }],
+    ['an object with a count of 0', { freq: 'DAILY', count: 0 }],
+    ['an object with a fractional count', { freq: 'DAILY', count: 1.5 }],
+    ['an object with a byMonth outside a yearly rule', { freq: 'MONTHLY', byMonth: [1, 3] }],
+  ])(
+    'should render the event without its recurrence, and the other events, for %s',
+    (_name, rrule) => {
+      const resource = ResourceBuilder.new().build();
+      const regularEvent = EventBuilder.new()
+        .title('Regular')
+        .singleDay('2025-07-03T09:00:00Z')
         .resource(resource)
-        .build(),
-      rrule: 'FREQ=DAILY;COUNT=0',
-    };
+        .build();
+      const invalidEvent = {
+        ...EventBuilder.new()
+          .id('invalid')
+          .title('Invalid')
+          .singleDay('2025-07-03T11:00:00Z')
+          .resource(resource)
+          .build(),
+        rrule,
+      };
 
-    expect(() => {
-      render(
-        <EventTimelinePremium
-          resources={[resource]}
-          events={[invalidEvent, regularEvent]}
-          visibleDate={DEFAULT_TESTING_VISIBLE_DATE}
-          preset="dayAndMonth"
-          features={{ recurringEvents: recurringEventsFeature }}
-        />,
+      expect(() => {
+        render(
+          <EventTimelinePremium
+            resources={[resource]}
+            events={[invalidEvent, regularEvent]}
+            visibleDate={DEFAULT_TESTING_VISIBLE_DATE}
+            preset="dayAndMonth"
+            features={{ recurringEvents: recurringEventsFeature }}
+          />,
+        );
+      }).toErrorDev(
+        'MUI X Scheduler: The recurrence rule of the event "invalid" is not valid, so the event is rendered without its recurrence.',
       );
-    }).toErrorDev(
-      'MUI X Scheduler: The recurrence rule of the event "invalid" is not valid, so the event is rendered without its recurrence.',
-    );
 
-    expect(getAllEventsByTitle('Regular')).to.have.length(1);
-    expect(getAllEventsByTitle('Invalid')).to.have.length(1);
-  });
+      expect(getAllEventsByTitle('Regular')).to.have.length(1);
+      expect(getAllEventsByTitle('Invalid')).to.have.length(1);
+    },
+  );
 });

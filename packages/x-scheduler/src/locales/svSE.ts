@@ -81,6 +81,7 @@ const svSEDialog: SchedulerDialogTranslations = {
   // resourceLabel: 'Resource',
   // invalidDateError: 'Enter a valid date.',
   // invalidTimeError: 'Enter a valid time.',
+  // recurrenceInvalidNumberError: 'Enter a whole number, 1 or more.',
   // requiredResourceError: 'A resource is required.',
   // saveChanges: 'Save',
   // startDateAfterEndDateError: 'End date cannot be before start date.',

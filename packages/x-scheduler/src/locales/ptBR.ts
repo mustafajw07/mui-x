@@ -94,6 +94,7 @@ const ptBRDialog: SchedulerDialogTranslations = {
   resourceLabel: 'Recurso',
   invalidDateError: 'Insira uma data válida.',
   invalidTimeError: 'Insira uma hora válida.',
+  // recurrenceInvalidNumberError: 'Enter a whole number, 1 or more.',
   requiredResourceError: 'O recurso é obrigatório.',
   saveChanges: 'Salvar',
   startDateAfterEndDateError: 'A data de término não pode ser anterior à data de início.',

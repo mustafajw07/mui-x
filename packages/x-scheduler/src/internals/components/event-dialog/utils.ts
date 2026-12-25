@@ -485,7 +485,8 @@ export function getEndsSelectionFromRRule(rrule?: {
   if (rrule.until !== undefined) {
     return 'until';
   }
-  if (rrule.count && rrule.count > 0) {
+  // A count that isn't a positive integer stays on `after`, for the validation to flag it.
+  if (rrule.count != null) {
     return 'after';
   }
   return 'never';
